@@ -10,7 +10,7 @@ Claude が書く日本語の不自然さを減らす Claude Code プラグイン
 ## インストール
 
 ```powershell
-claude plugin marketplace add C:/Users/mu580/0_WorkspaceWin/10_Active/declaudish-jp
+claude plugin marketplace add Nek0cha/declaudish-jp
 claude plugin install declaudish-jp@declaudish-jp
 ```
 
