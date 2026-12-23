@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>自然な日本語選び</title>
+<meta name="claude:search" content="Claude が書いた日本語の不自然さを確かめるページ。直訳っぽさ、名前とコンセプト、読点の3つについて、候補を見比べていちばん自然なものをクリックで選ぶ。不自然なものに印を付けたり、自分で書いたりでき、結果を一覧で見られる。文体の好みを集めるアンケート。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191b1d);--desk:light-dark(#e9ecee,#111315);--ink:light-dark(#1c2023,#eceeef);--sub:light-dark(#596168,#a3abb1);--line:light-dark(#cbd1d5,#3b4146);--red:light-dark(#c8321f,#ff7a66);--fill:light-dark(#2b3237,#dfe3e5);--onfill:light-dark(#fff,#191b1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--desk);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Yu Gothic UI",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;min-height:44px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header,main{max-width:1080px;margin:auto;padding-inline:20px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-top:16px}
+header h1{font-size:18px;font-weight:700;margin:0 auto 0 0}
+nav{display:flex;flex-wrap:wrap;gap:0 4px}
+nav button{padding:0 12px;color:var(--sub);border-bottom:2px solid transparent}
+nav button[aria-current=true]{color:var(--ink);font-weight:700;border-color:var(--red)}
+nav span{font-variant-numeric:tabular-nums;margin-left:6px;font-weight:400}
+main{padding-block:28px 48px}
+h2{font-size:clamp(24px,4vw,34px);line-height:1.35;margin:0 0 4px;text-wrap:balance;word-break:auto-phrase}
+#src{display:block;font-size:14px;min-height:24px}
+.hint{margin:0 0 24px;color:var(--sub)}
+.opts{display:grid;gap:12px}.opts.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.opts:not(.two) .pick{min-height:112px;place-items:center start;padding:22px 24px 46px}
+.opt{position:relative;display:grid;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.opt:hover{border-color:var(--ink)}
+.pick{display:grid;place-items:center;width:100%;min-height:172px;padding:28px 24px 52px;text-align:left;border-radius:6px}
+.num{position:absolute;left:14px;bottom:12px;color:var(--sub);font-size:14px;pointer-events:none}
+.ng{position:absolute;right:4px;bottom:0;padding:0 12px;font-size:14px;color:var(--sub)}
+.ng:hover{color:var(--ink);text-decoration:underline}
+.ng::before{content:"";display:inline-block;width:15px;height:15px;margin-right:7px;border:1.5px solid currentColor;border-radius:3px;vertical-align:-2px}
+.opt.bad .ng::before{background:linear-gradient(45deg,transparent 45%,currentColor 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45% 55%,transparent 55%)}
+.opt.bad .pick>*{opacity:.45;text-decoration:line-through}
+.opt.bad .ng{color:var(--ink);font-weight:700}
+.opt.on{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.opt.on .num{color:var(--red);font-weight:700}
+.m-btn{background:var(--fill);color:var(--onfill);padding:9px 22px;border-radius:6px;font-weight:500}
+.m-toast{background:var(--fill);color:var(--onfill);padding:12px 18px;border-radius:6px}
+.m-link{text-decoration:underline;text-underline-offset:4px}
+.m-label{width:100%;max-width:340px;border-bottom:1px solid var(--line);padding:8px 0;font-weight:500}
+.m-field{width:100%;max-width:340px;border:1px solid var(--line);border-radius:6px;padding:9px 12px;color:var(--sub)}
+.m-err{width:100%;max-width:360px;border:1px solid var(--line);border-radius:6px;padding:12px 16px}
+.m-dialog{width:100%;max-width:360px;border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.m-empty{text-align:center}
+.m-head{font-size:22px;font-weight:700;line-height:1.45;word-break:auto-phrase}
+.m-chat,.m-doc{width:100%;max-width:46em}
+.m-code{width:100%;font:14px/1.7 Consolas,"BIZ UDGothic",monospace;overflow-wrap:anywhere}
+mark{background:none;color:inherit;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:5px}
+mark.ten{background:light-dark(#ffd3cb,#7a2f24);text-decoration:none;border-radius:2px}
+.m-app{width:100%;border:1px solid var(--line);border-radius:6px;overflow:hidden;display:grid}
+.bar{padding:12px 14px;border-bottom:1px solid var(--line);min-height:76px}.bar .t{font-size:18px}.sub{color:var(--sub);font-size:14px}
+.menu{display:flex;flex-wrap:wrap;gap:4px 16px;padding:8px 14px;font-size:14px;border-bottom:1px solid var(--line)}
+.body{padding:20px 14px;display:grid;justify-items:start}
+.t{display:block;font-weight:700}.b{display:block}
+form{display:flex;gap:8px;margin-top:16px}
+form input{flex:1;height:48px;padding:0 14px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+form.on input{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.act{padding:0 18px;border:1px solid var(--line);border-radius:6px;background:var(--bg);white-space:nowrap}
+.act[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.act:hover{border-color:var(--ink)}.act:disabled{opacity:.4;cursor:default}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}
+.foot p{margin:0 0 0 auto;color:var(--sub);font-size:14px;min-height:24px}
+#list h3{font-size:18px;margin:28px 0 8px}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 24px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line)}
+.row:hover .q{text-decoration:underline}
+.row .q{color:var(--sub)}.row .a{font-weight:500}.row .n{grid-column:2;font-size:14px;color:var(--sub);text-decoration:line-through}
+@media(max-width:640px){.opts.two{grid-template-columns:minmax(0,1fr);gap:10px}.pick{min-height:120px;padding:20px 18px 48px}.row{grid-template-columns:1fr}.row .n{grid-column:1}nav button{padding:0 8px}main{padding-top:20px}}
+</style>
+</head>
+<body>
+<header><h1>自然な日本語選び</h1><nav id="nav"></nav></header>
+<main>
+<section id="ask">
+<h2 id="q"></h2>
+<p class="hint">いちばん自然なものをクリック。Claude っぽくて嫌なものには「不自然」を付けてください。<span id="src"></span></p>
+<div class="opts" id="opts"></div>
+<form id="own"><input id="ownText" aria-label="自分で書いた文面" placeholder="どれも違うときはここに書く" autocomplete="off"><button class="act">これにする</button></form>
+<div class="foot"><button class="act" id="prev">前へ</button><button class="act" id="any">どれでも気にならない</button><button class="act" id="next">スキップ</button><p id="stat" role="status"></p></div>
+</section>
+<section id="res" hidden>
+<h2>選んだ文面</h2>
+<p class="hint" id="resHint"></p>
+<button class="act" id="copy">結果をコピー</button>
+<div id="list"></div>
+</section>
+</main>
+<script>
+{
+// [id, 場面, 表示形式, [[特徴タグ, 文面], ...], 出典]
+// 文面の {} は候補ごとに違う部分。app 形式は「名前|説明|メニュー(・区切り)|ボタン」
+const G=[
+["直訳っぽさ",[
+["d-tool","ツールの説明","doc",[["original","Claude Code にイラストを描かせ、その過程をブラウザで{一筆ずつ眺めるための道具}です。"],["term","Claude Code にイラストを描かせ、その過程をブラウザで{見るためのツール}です。"],["rewrite","Claude Code がイラストを描く様子を、ブラウザで{リアルタイムに見られるツール}です。"]],"easel の README"],
+["d-reach","共同編集の説明","doc",[["original","書き込みはリアルタイムで{他の閲覧者に届きます}。"],["reflect","書き込みはリアルタイムで{ほかの人の画面にも反映されます}。"],["sync","書き込みはリアルタイムで{同期されます}。"]],"gridboard の README"],
+["d-install","インストール先の説明","doc",[["original","`%LOCALAPPDATA%\\Programs\\fude` に{入り}、ユーザーの PATH に{足されます}。"],["term","`%LOCALAPPDATA%\\Programs\\fude` に{インストールされ}、ユーザーの PATH に{追加されます}。"],["active","`%LOCALAPPDATA%\\Programs\\fude` に{インストールし}、ユーザーの PATH に{追加します}。"]],"fude の README"],
+["d-heading","README の見出し","doc",[["original","{入れ方}|Chrome で chrome://extensions を開きます。"],["term","{インストール}|Chrome で chrome://extensions を開きます。"],["term-how","{インストール方法}|Chrome で chrome://extensions を開きます。"]],"kirinuki の README"],
+["d-voice","音声会話中のお知らせ","err",[["original","スピーカーの音を{拾う}ため、話している間は{聞き取りを止めます}。イヤホンなら{割り込めます}"],["term","スピーカーの音を{マイクが拾う}ため、読み上げ中は{音声入力を停止します}。イヤホンなら{途中で話しかけられます}"],["short","読み上げ中は{音声入力がオフになります}。イヤホンを使うと、{読み上げ中も話しかけられます}"]],"aizuchi の画面"],
+["d-model","画像を送れないときのエラー","err",[["original","この LLM は画像を{読めません}"],["support","このモデルは画像に{対応していません}"],["action","このモデルでは画像を{使えません}。別のモデルに切り替えてください"]],"aizuchi の画面"],
+["d-conflict","ショートカットが動かないとき","doc",[["original","ショートカットが{他と重なって効かない}場合は、設定を変更してください。"],["term","ショートカットが{競合して動作しない}場合は、設定を変更してください。"],["plain","ショートカットが{ほかと重複していて使えない}場合は、設定を変更してください。"]],"kirinuki の README（後半を変更）"],
+["d-silent","コードのコメント","code",[["original","// 権限が無いフィードは{静かにスキップする}"],["explicit","// 権限が無いフィードは{エラーを出さずにスキップする}"],["plain","// 権限が無いフィードは{スキップする}"]],"AdvancedNewTab のコード"],
+["d-route","設計を説明するコメント","code",[["original","// commit() が{全ミューテーションの唯一の経路}であることを利用する"],["plain","// {状態の更新はすべて commit() を通る}ことを利用する"],["always","// {状態は必ず commit() で更新される}ことを利用する"]],"AdvancedNewTab のコード"],
+["d-report","バグを直した報告","chat",[["literal","クリックのイベントが親まで{届いていませんでした}。{道を1本にまとめた}ので、もう{取りこぼしません}。"],["term","クリックイベントが親まで{伝播していませんでした}。{処理を1か所にまとめて}、{確実に受け取れるようにしました}。"],["plain","クリックしても{親の処理が呼ばれていませんでした}。{処理を1か所にまとめて直しました}。"]],"作例"]
+]],
+["名前とコンセプト",[
+["n-stock","会社で使う備品管理ツール","app",[["name-slogan","Tana|備品と、静かに向き合う。|たな・めぐり・きろく|備品を迎える"],["plain","備品管理||備品一覧・貸出履歴・設定|備品を追加"],["name-plain","Tana|備品管理|備品一覧・貸出履歴・設定|備品を追加"],["desc","備品管理システム|社内の備品を一元管理|備品一覧・貸出履歴・設定|備品を登録する"]],"作例"],
+["n-money","自分用の家計簿","app",[["name-slogan","Komorebi|お金の流れに、やさしい光を。|ひだまり・あしあと・ととのえる|今日のひとしずく"],["plain","家計簿||今月・履歴・設定|支出を追加"],["name-plain","Komorebi||今月・履歴・設定|支出を追加"],["friendly","わたしの家計簿|今月の支出をひと目で確認|今月・履歴・設定|記録する"]],"作例"],
+["n-script","動画をまとめて変換する自分用スクリプト","code",[["romaji","nagare"],["function","convert-videos"],["japanese","動画一括変換"],["tech","vidforge"]],"作例"],
+["n-monitor","サーバー監視画面のいちばん上","head",[["mood","今日のサーバーは、穏やかです。"],["label","サーバーの稼働状況"],["status","すべてのサーバーが稼働中"],["data","稼働中 12 / 12 台"]],"作例"],
+["n-spec","自分用の拡張機能の設計メモ","doc",[["original","デザイン|どんな印象を：精密、静か、カッティングマットの手触り。何で記憶に残すか：選んだ要素の周りに出る製図風の寸法線。"],["purpose","目的|Web ページの一部をすばやく画像にして、資料や Slack に貼れるようにする。"],["spec","表示|選択中の要素を枠で囲み、幅と高さを表示する。配色はダークを基本とし、ライトにも対応する。"]],"1つは kirinuki の設計書、ほかは作例"],
+["n-done","画面の配色を変えた報告","chat",[["concept","コンセプトは「深夜の編集室」。静けさの中に、琥珀色の灯りをひとつだけ置きました。"],["plain","背景を濃いグレーにして、ボタンだけをオレンジにしました。"],["reason","長時間見ても疲れにくいように、背景を濃いグレーにしました。目立たせたいボタンはオレンジです。"]],"作例"],
+["n-empty","ToDo が全部終わったときの画面","empty",[["poetic","静かな一日です。|余白を楽しんでください。"],["plain","ToDo はありません"],["done","すべて完了しました"],["cheer","おつかれさまでした！|今日の ToDo はすべて完了です。"]],"作例"]
+]],
+["読点",[
+["c-canvas","アプリの説明","doc",[["original","誰でも{、}無限に広がるマス目に文字とドット絵を書き込める共有キャンバスです。"],["none","誰でも無限に広がるマス目に文字とドット絵を書き込める共有キャンバスです。"],["moved","無限に広がるマス目に{、}誰でも文字とドット絵を書き込める共有キャンバスです。"]],"gridboard の README"],
+["c-workspace","権限の説明","doc",[["original","ワークスペースの中は{、}確認なしで読める。書き込みとコマンドの実行は{、}毎回画面で確認する。"],["none","ワークスペースの中は確認なしで読める。書き込みとコマンドの実行は毎回画面で確認する。"],["one","ワークスペースの中は確認なしで読める。書き込みとコマンドの実行は{、}毎回画面で確認する。"]],"aizuchi の README"],
+["c-santa","Web アプリの紹介","doc",[["original","プロフィール画像に{、}ドット絵のサンタ帽をのせて保存する Web アプリです。画像の加工はブラウザの中だけで行い{、}写真をサーバーに送りません。"],["one","プロフィール画像にドット絵のサンタ帽をのせて保存する Web アプリです。画像の加工はブラウザの中だけで行い{、}写真をサーバーに送りません。"],["none","プロフィール画像にドット絵のサンタ帽をのせて保存する Web アプリです。画像の加工はブラウザの中だけで行い写真をサーバーに送りません。"]],"santa-deco の README（一部省略）"],
+["c-dialog","設計書の一文","doc",[["original","作成のダイアログでは{、}名前と{、}1.8.9 以降のバージョンを選ぶ。"],["one","作成のダイアログでは{、}名前と 1.8.9 以降のバージョンを選ぶ。"],["none","作成のダイアログでは名前と 1.8.9 以降のバージョンを選ぶ。"]],"Nexora Launcher の設計書（後半を変更）"],
+["c-folder","フォルダの権限の案内","err",[["original","AI がファイルを読み書きできるのは{、}このフォルダの中だけです。"],["none","AI がファイルを読み書きできるのはこのフォルダの中だけです。"]],"aizuchi の画面"],
+["c-stop","自動停止のお知らせ","toast",[["original","同じ文字列の繰り返しを検出したため{、}停止しました"],["none","同じ文字列の繰り返しを検出したため停止しました"]],"engawa の画面"],
+["c-chat","原因と修正の報告","chat",[["many","原因は{、}設定ファイルを読み込む順番でした。先に{、}既定値を読み込むように{、}直しました。"],["one","原因は設定ファイルを読み込む順番でした。先に既定値を読み込むように{、}直しました。"],["none","原因は設定ファイルを読み込む順番でした。先に既定値を読み込むように直しました。"]],"作例"],
+["c-long","長めの一文","doc",[["original","Windows では WSL の中のフォルダも{、}Windows のフォルダと同じように開けます。"],["two","Windows では{、}WSL の中のフォルダも{、}Windows のフォルダと同じように開けます。"],["none","Windows では WSL の中のフォルダも Windows のフォルダと同じように開けます。"]],"fude の README"]
+]]
+];
+const $=i=>document.getElementById(i),KEY="nihongo-pick-v1";
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+// 並び順で答えが読めないように、id から決まる順番に並べ替える
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);return(h^h>>>13)>>>0};
+const Q=G.flatMap(([g,qs])=>qs.map(([id,q,kind,o,src])=>({g,id,q,kind,src,o:o.map(([tag,text])=>({tag,text})).sort((a,b)=>hash(id+a.tag)-hash(id+b.tag))})));
+let S={},at=0,view="ask",db=null,timer=0,pending=0;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S||{};at=Math.min(d.at|0,Q.length-1)}}catch{}
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,at}))}catch{}};
+const done=q=>!!S[q.id]?.text;
+const flat=t=>t.replace(/[{}]/g,"").split("|").filter(Boolean).join(" / ");
+let chain=Promise.resolve();
+const stat=t=>{$("stat").textContent=t};
+const push=id=>{if(!db)return;pending++;chain=chain.then(()=>db.doc("picks/"+id).set(JSON.parse(JSON.stringify(S[id])))).then(()=>{if(!--pending)stat("保存しました")},()=>{pending--;stat("保存できませんでした。「結果」の「結果をコピー」を使ってください。")})};
+const save=(q,p)=>{S[q.id]={question:q.q,group:q.g,pick:null,text:"",ng:[],...S[q.id],...p,at:Date.now()};local();push(q.id)};
+const rich=(c,t)=>{const e=el("span",c);t.split(/([{}])/).reduce((m,x)=>{if(x==="{"||x==="}")return x==="{";if(x)e.append(m?el("mark",x==="、"?"ten":"",x):x);return m},false);return e};
+const mock=(k,t)=>{const m=el("span","m-"+k),p=t.split("|");
+  if(k==="app"){const h=el("span","bar"),n=el("span","menu"),b=el("span","body");h.append(el("span","t",p[0]));if(p[1])h.append(el("span","sub",p[1]));p[2].split("・").forEach(x=>n.append(el("span","",x)));b.append(el("span","m-btn",p[3]));m.append(h,n,b)}
+  else if(p[1]){m.append(rich("t",p[0]),rich("b",p[1]))}
+  else m.append(rich("",t));return m};
+const go=n=>{clearTimeout(timer);timer=0;if(n>=Q.length)view="res";else{at=Math.max(0,n);view="ask"}local();draw();scrollTo(0,0)};
+const choose=(q,p)=>{if(timer)return;save(q,p);draw();timer=setTimeout(()=>go(at+1),380)};
+function drawNav(){
+  const n=$("nav");n.replaceChildren();
+  for(const[g]of G){const qs=Q.filter(q=>q.g===g),b=el("button","",g);b.append(el("span","",qs.filter(done).length+"/"+qs.length));b.setAttribute("aria-current",view==="ask"&&Q[at].g===g);b.onclick=()=>{const f=qs.find(q=>!done(q))||qs[0];go(Q.indexOf(f))};n.append(b)}
+  const r=el("button","","結果");r.setAttribute("aria-current",view==="res");r.onclick=()=>go(Q.length);n.append(r);
+}
+function draw(){
+  drawNav();$("ask").hidden=view!=="ask";$("res").hidden=view!=="res";
+  if(view==="res")return drawRes();
+  const q=Q[at],s=S[q.id]||{ng:[]};$("q").textContent=q.q;$("src").textContent=q.src==="作例"?"":"出典："+q.src;$("opts").className="opts"+(["app","head","empty"].includes(q.kind)||q.id==="n-script"?" two":"");
+  $("opts").replaceChildren(...q.o.map((o,i)=>{
+    const bad=s.ng.includes(o.tag),d=el("div","opt"+(s.pick===o.tag?" on":"")+(bad?" bad":""));
+    const p=el("button","pick");p.append(mock(q.kind,o.text));p.setAttribute("aria-pressed",s.pick===o.tag);
+    p.onclick=()=>choose(q,{pick:o.tag,text:flat(o.text),ng:(S[q.id]?.ng||[]).filter(t=>t!==o.tag)});
+    const n=el("button","ng","不自然");n.setAttribute("aria-pressed",bad);n.setAttribute("aria-label","不自然："+flat(o.text));
+    n.onclick=()=>{if(timer)return;const c=S[q.id]?.ng||[],on=c.includes(o.tag),p={ng:on?c.filter(t=>t!==o.tag):[...c,o.tag]};if(!on&&S[q.id]?.pick===o.tag){p.pick=null;p.text=""}save(q,p);draw();$("opts").children[i].querySelector(".ng").focus()};
+    d.append(p,el("span","num",i+1),n);return d}));
+  $("ownText").value=s.pick==="own"?s.text:"";$("own").className=s.pick==="own"?"on":"";
+  $("any").setAttribute("aria-pressed",s.pick==="any");$("prev").disabled=at===0;$("next").textContent=done(q)?"次へ":"スキップ";
+}
+function drawRes(){
+  const c=Q.filter(done).length;$("resHint").textContent=c===Q.length?"すべて選び終わりました。":`${Q.length}問中${c}問を選びました。行をクリックすると選び直せます。`;
+  const L=$("list");L.replaceChildren();
+  for(const[g]of G){L.append(el("h3","",g));for(const q of Q.filter(q=>q.g===g)){const s=S[q.id],r=el("button","row");r.append(el("span","q",q.q),el("span","a",s?.text||"未回答"));const ng=q.o.filter(o=>s?.ng?.includes(o.tag));if(ng.length)r.append(el("span","n",ng.map(o=>flat(o.text)).join("　")));r.onclick=()=>go(Q.indexOf(q));L.append(r)}}
+}
+$("own").onsubmit=e=>{e.preventDefault();const t=$("ownText").value.trim();if(t)choose(Q[at],{pick:"own",text:t})};
+$("any").onclick=()=>choose(Q[at],{pick:"any",text:"どれでも気にならない"});$("prev").onclick=()=>go(at-1);$("next").onclick=()=>go(at+1);
+$("copy").onclick=async()=>{const t=Q.filter(q=>S[q.id]).map(q=>{const s=S[q.id];return`- ${q.q}\n  - 選択: ${s.text||"なし"}`+q.o.filter(o=>s.ng.includes(o.tag)).map(o=>`\n  - 不自然: ${flat(o.text)}`).join("")}).join("\n");let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}$("copy").textContent=ok?"コピーしました":"コピーできませんでした";setTimeout(()=>$("copy").textContent="結果をコピー",1800)};
+addEventListener("keydown",e=>{if(view!=="ask"||e.target.tagName==="INPUT"||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const n=+e.key;if(n>=1&&n<=4)$("opts").children[n-1]?.querySelector(".pick").click();else if(e.key==="ArrowLeft"&&at)go(at-1);else if(e.key==="ArrowRight")go(at+1)});
+draw();
+(async()=>{
+  let d=null;try{d=await window.claude?.use?.("db")}catch{}
+  if(!d){stat("このブラウザーに保存しています");return}
+  try{
+    const r=await d.collection("picks").get(),seen={};
+    r.docs.forEach(x=>{const v=x.data();seen[x.id]=v.at||0;if(Q.some(q=>q.id===x.id)&&(v.at||0)>(S[x.id]?.at||0))S[x.id]={...v,ng:[...(v.ng||[])]}});
+    db=d;for(const id in S)if((S[id].at||0)>(seen[id]||0))push(id);
+    local();if(!timer&&document.activeElement!==$("ownText"))draw();
+  }catch{stat("保存先に接続できませんでした。「結果」の「結果をコピー」を使ってください。")}
+})();
+}
+</script>
+</body>
+</html>

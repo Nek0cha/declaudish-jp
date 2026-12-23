@@ -1,0 +1,6 @@
+{
+  "name": "declaudish-jp",
+  "description": "Claude が書く日本語の不自然さ（直訳、余計な読点、頼まれていない補足、凝った名前やコンセプト）を減らす",
+  "version": "0.1.0",
+  "author": { "name": "Nek0cha" }
+}

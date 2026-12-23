@@ -1,0 +1,11 @@
+{
+  "name": "declaudish-jp",
+  "owner": { "name": "Nek0cha" },
+  "plugins": [
+    {
+      "name": "declaudish-jp",
+      "source": "./",
+      "description": "Claude が書く日本語の不自然さを減らす"
+    }
+  ]
+}
