@@ -25,3 +25,7 @@ claude plugin install declaudish-jp@declaudish-jp
 ```powershell
 bash tests/test-inject-rules.sh
 ```
+
+## ライセンス
+
+MIT

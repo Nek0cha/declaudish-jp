@@ -2,6 +2,7 @@
   "name": "declaudish-jp",
   "description": "Claude が書く日本語の不自然さ（直訳、余計な読点、頼まれていない補足、凝った名前やコンセプト）を減らす",
   "version": "0.1.0",
+  "license": "MIT",
   "author": { "name": "Nek0cha" },
   "homepage": "https://github.com/Nek0cha/declaudish-jp",
   "repository": "https://github.com/Nek0cha/declaudish-jp"
