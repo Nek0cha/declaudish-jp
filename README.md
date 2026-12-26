@@ -11,6 +11,7 @@ Claude が書く日本語の不自然さを減らす Claude Code プラグイン
 ## 機能
 
 - セッションの開始時とサブエージェントの起動時に、日本語の書き方のルール（`rules/core.md`）を読み込みます。
+- 画面の文言を日本語で書くときに、直訳の書き換え、用語と表記、エラーと空状態の書き方（`skills/ui-text/SKILL.md`）を読み込みます。
 - `/declaudish-jp:fix` で既存の文言から不自然な日本語を探し、修正案の一覧を出します。選んだものだけを直します。
 
 ## インストール
@@ -24,7 +25,7 @@ claude plugin install declaudish-jp@declaudish-jp
 
 ## ルールの変更
 
-`rules/core.md` を編集します。毎回読み込まれるため、短く保ちます。判断の根拠にした回答は `docs/examples.md` にあります。`picker/index.html` は回答を集めるための選択ページです。
+`rules/core.md` を編集します。毎回読み込まれるため、短く保ちます。画面の文言だけに関わるルールは `skills/ui-text/SKILL.md` に書きます。判断の根拠にした回答は `docs/examples.md` にあります。`picker/index.html` は回答を集めるための選択ページです。
 
 ## テスト
 
